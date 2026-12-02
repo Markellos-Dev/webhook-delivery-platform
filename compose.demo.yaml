@@ -1,0 +1,14 @@
+services:
+  api:
+    environment:
+      DESTINATION_URLS: '{"demo":"http://receiver:9000/webhook"}'
+      ALLOW_HTTP: 'true'
+  worker:
+    environment:
+      DESTINATION_URLS: '{"demo":"http://receiver:9000/webhook"}'
+      ALLOW_HTTP: 'true'
+  receiver:
+    build: .
+    command: ["uvicorn", "app.demo_receiver:app", "--host", "0.0.0.0", "--port", "9000"]
+    environment:
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:?Set WEBHOOK_SECRET in .env}

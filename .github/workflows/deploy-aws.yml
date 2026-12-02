@@ -1,0 +1,40 @@
+name: Publish and deploy AWS demo
+'on':
+  workflow_dispatch: null
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: aws-demo
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: aws-demo
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - run: pip install -r requirements-dev.txt
+    - run: ruff check . && ruff format --check . && pytest -q
+    - uses: aws-actions/configure-aws-credentials@v4
+      with:
+        role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+        aws-region: ${{ vars.AWS_REGION }}
+    - uses: aws-actions/amazon-ecr-login@v2
+      id: ecr
+    - name: Build, push, deploy and verify
+      env:
+        REGISTRY: ${{ steps.ecr.outputs.registry }}
+        REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+        INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+        DOCUMENT_NAME: ${{ vars.SSM_DEPLOY_DOCUMENT }}
+        CONFIG_PARAMETER: ${{ vars.SSM_CONFIG_PARAMETER }}
+      run: |
+        set -euo pipefail
+        IMAGE="$REGISTRY/$REPOSITORY:$GITHUB_SHA"
+        docker build -t "$IMAGE" .
+        docker push "$IMAGE"
+        python scripts/deploy_aws.py "$IMAGE"

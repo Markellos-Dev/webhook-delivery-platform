@@ -1,0 +1,5 @@
+{
+  "API_KEY": "replace-with-32-or-more-random-characters",
+  "DESTINATION_URLS": "{\"demo\":\"https://your-controlled-host.example/webhook\"}",
+  "ALLOW_HTTP": "false"
+}
