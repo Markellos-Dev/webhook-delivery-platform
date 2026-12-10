@@ -19,7 +19,7 @@ jobs:
         python-version: '3.12'
     - run: pip install -r requirements-dev.txt
     - run: ruff check . && ruff format --check . && pytest -q
-    - uses: aws-actions/configure-aws-credentials@v4
+    - uses: aws-actions/configure-aws-credentials@v6
       with:
         role-to-assume: ${{ vars.AWS_ROLE_ARN }}
         aws-region: ${{ vars.AWS_REGION }}
